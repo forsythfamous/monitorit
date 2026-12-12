@@ -25,6 +25,7 @@ alert sends an email when the app throws server errors.
 | `traffic.sh` | Sends 60 requests (20 × each route) to generate data |
 | `queries/requests-errors.kql` | Requests and errors per 15 minutes |
 | `queries/slowest-pages.kql` | p95 response time and hits per page |
+| `dashboards/app-health.json` | Azure Workbook "MonitorIt app health" (exported JSON): requests/errors timechart, status-code pie, slowest pages, console ERROR lines |
 | `docs/results-2026-12-12.md` | Real output from the lab run, and the gotchas hit |
 | `docs/screenshots/` | Portal cross-check (Observability Agent) |
 
@@ -58,6 +59,13 @@ WS_ID=$(az monitor log-analytics workspace show -g rg-monitorit -n law-monitorit
 az monitor log-analytics query -w $WS_ID --analytics-query @queries/requests-errors.kql -o table
 az monitor log-analytics query -w $WS_ID --analytics-query @queries/slowest-pages.kql -o table
 ```
+
+## Dashboard
+
+`dashboards/app-health.json` is the Azure Workbook **MonitorIt app health**, deployed in `rg-monitorit` and exported from Azure.
+It has four tiles, all over the last 24 hours: requests and errors per 15 minutes, requests by status code, slowest pages (p95) and `ERROR` lines in the console logs.
+
+To import it: Portal → Monitor → Workbooks → New → Advanced editor (`</>`) → Gallery Template → paste the file, replace `<subscription-id>` with your own, Apply, Save.
 
 ## Results
 

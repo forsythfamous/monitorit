@@ -1,0 +1,92 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "name": "title",
+      "content": {
+        "json": "## MonitorIt app health\nRequests, errors, slow pages and error log lines for the MonitorIt web app (last 24 hours)."
+      }
+    },
+    {
+      "type": 3,
+      "name": "requests-errors",
+      "content": {
+        "version": "KqlItem/1.0",
+        "title": "Requests and errors per 15 minutes",
+        "query": "AppServiceHTTPLogs\n| where TimeGenerated > ago(24h)\n| summarize requests = count(), errors = countif(ScStatus >= 400) by bin(TimeGenerated, 15m)",
+        "size": 0,
+        "timeContext": {
+          "durationMs": 86400000
+        },
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "/subscriptions/<subscription-id>/resourceGroups/rg-monitorit/providers/Microsoft.OperationalInsights/workspaces/law-monitorit"
+        ],
+        "visualization": "timechart"
+      }
+    },
+    {
+      "type": 3,
+      "name": "status-codes",
+      "content": {
+        "version": "KqlItem/1.0",
+        "title": "Requests by status code",
+        "query": "AppServiceHTTPLogs\n| where TimeGenerated > ago(24h)\n| summarize requests = count() by tostring(ScStatus)",
+        "size": 0,
+        "timeContext": {
+          "durationMs": 86400000
+        },
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "/subscriptions/<subscription-id>/resourceGroups/rg-monitorit/providers/Microsoft.OperationalInsights/workspaces/law-monitorit"
+        ],
+        "visualization": "piechart"
+      }
+    },
+    {
+      "type": 3,
+      "name": "slowest-pages",
+      "content": {
+        "version": "KqlItem/1.0",
+        "title": "Slowest pages (p95 ms)",
+        "query": "AppServiceHTTPLogs\n| where TimeGenerated > ago(24h)\n| summarize p95_ms = percentile(TimeTaken, 95), hits = count() by CsUriStem\n| top 10 by p95_ms desc",
+        "size": 0,
+        "timeContext": {
+          "durationMs": 86400000
+        },
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "/subscriptions/<subscription-id>/resourceGroups/rg-monitorit/providers/Microsoft.OperationalInsights/workspaces/law-monitorit"
+        ],
+        "visualization": "table"
+      }
+    },
+    {
+      "type": 3,
+      "name": "console-errors",
+      "content": {
+        "version": "KqlItem/1.0",
+        "title": "ERROR lines in console logs",
+        "query": "AppServiceConsoleLogs\n| where TimeGenerated > ago(24h)\n| where ResultDescription has \"ERROR\"\n| summarize errors = count() by bin(TimeGenerated, 15m)",
+        "size": 0,
+        "timeContext": {
+          "durationMs": 86400000
+        },
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "/subscriptions/<subscription-id>/resourceGroups/rg-monitorit/providers/Microsoft.OperationalInsights/workspaces/law-monitorit"
+        ],
+        "visualization": "barchart"
+      }
+    }
+  ],
+  "fallbackResourceIds": [
+    "/subscriptions/<subscription-id>/resourceGroups/rg-monitorit/providers/Microsoft.OperationalInsights/workspaces/law-monitorit"
+  ],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}
