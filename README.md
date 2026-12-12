@@ -26,6 +26,7 @@ alert sends an email when the app throws server errors.
 | `queries/requests-errors.kql` | Requests and errors per 15 minutes |
 | `queries/slowest-pages.kql` | p95 response time and hits per page |
 | `docs/results-2026-12-12.md` | Real output from the lab run, and the gotchas hit |
+| `docs/screenshots/` | Portal cross-check (Observability Agent) |
 
 ## Run it
 
@@ -68,6 +69,16 @@ From the run on 12 December 2026 (120 requests, full output in [docs/results-202
 | p95 latency | `/error` 11 ms, `/` 10 ms, `/missing` 2 ms |
 | `ERROR` lines in console logs | 40, one per 500 |
 | Alert `http-5xx` | Fired 10:21 UTC (Sev 2), email sent via `ag-monitorit`, auto-resolved after errors stopped |
+
+### Cross-check in the portal
+
+The same numbers from the Log Analytics **Observability Agent** (portal, workspace `law-monitorit` → Logs → Agent):
+
+![Agent counts 40 HTTP 500 responses](docs/screenshots/agent-500-count.png)
+
+![Agent breakdown: 40 each of 200, 404 and 500 by path](docs/screenshots/agent-status-by-path.png)
+
+The agent is AI-generated output; the KQL queries in `queries/` are the source of truth, and both agree.
 
 ## Lessons
 
